@@ -35,8 +35,8 @@ const TaskList: React.FC<TaskListProps> = ({ tasks, onUpdate, onDelete }) => {
           
           <TaskItem
             task={item}
-            updateMode={() => onUpdate(item)}
-            deleteTask={() => onDelete(item._id)}
+            onUpdate={onUpdate}
+            onDelete={onDelete}
           />
         )}
         renderSectionFooter={({ section }) => 

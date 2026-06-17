@@ -1,84 +1,88 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Feather, AntDesign } from '@expo/vector-icons';
+import { useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { TaskItem as TaskType } from '../utils/handle-api';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogBody,
+  AlertDialogFooter,
+} from '@/components/ui/alert-dialog';
+import { Button, ButtonText } from '@/components/ui/button';
+import { Heading } from '@/components/ui/heading';
+import { Text as GText } from '@/components/ui/text';
 
-// TODO (Zustand): Mantenha apenas a prop 'task'. Remova 'updateMode' e 'deleteTask'
 interface TaskItemProps {
   task: TaskType;
-  updateMode: () => void;
-  deleteTask: () => void;
+  onUpdate: (task: TaskType) => void;
+  onDelete: (id: string) => void;
 }
 
-// TODO (Zustand): Importe o useTaskStore e pegue as actions de atualizar e deletar diretamente da store
-const TaskItem: React.FC<TaskItemProps> = ({ task, updateMode, deleteTask }) => {
+const TaskItem: React.FC<TaskItemProps> = ({ task, onUpdate, onDelete }) => {
+  const [showAlert, setShowAlert] = useState(false);
   const isOverdue = task.dueDate && new Date(task.dueDate) < new Date(new Date().setHours(0, 0, 0, 0));
 
+  const handleConfirmDelete = () => {
+    setShowAlert(false);
+    onDelete(task._id);
+  };
+
   return (
-    <View style={styles.task}>
-      <View style={styles.contentContainer}>
-        <Text style={[styles.text, !!task.completed && styles.textCompleted]}>
-          {task.text}
-        </Text>
-        {task.dueDate && (
-          <Text style={[styles.dateText, isOverdue ? styles.dateOverdue : styles.dateOnTime]}>
-            Até: {new Date(task.dueDate).toLocaleDateString()}
+    <>
+      <View className="flex-row items-center justify-between bg-white rounded-xl shadow-sm p-4 mb-3">
+        <View className="flex-1 mr-2">
+          <Text
+            className={`text-base mr-2 ${task.completed ? 'line-through text-gray-400' : 'text-gray-800'}`}
+            numberOfLines={2}
+          >
+            {task.text}
           </Text>
-        )}
+          {task.dueDate && (
+            <Text className={`text-xs mt-1 font-bold ${isOverdue ? 'text-red-600' : 'text-green-600'}`}>
+              Até: {new Date(task.dueDate).toLocaleDateString()}
+            </Text>
+          )}
+        </View>
+        <View className="flex-row gap-2">
+          <TouchableOpacity
+            className="bg-black rounded-md px-3 py-2"
+            onPress={() => onUpdate(task)}
+            accessibilityRole="button"
+          >
+            <Text className="text-white text-sm font-bold">Editar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="bg-red-500 rounded-md px-3 py-2"
+            onPress={() => setShowAlert(true)}
+            accessibilityRole="button"
+          >
+            <Text className="text-white text-sm font-bold">Excluir</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-      <View style={styles.icons}>
-        <TouchableOpacity onPress={updateMode} accessibilityRole="button">
-          <Feather name="edit" size={20} color="#fff" style={styles.icon} />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={deleteTask} accessibilityRole="button">
-          <AntDesign name="delete" size={20} color="#fff" style={styles.icon} />
-        </TouchableOpacity>
-      </View>
-    </View>
+
+      <AlertDialog isOpen={showAlert} onClose={() => setShowAlert(false)}>
+        <AlertDialogBackdrop />
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <Heading size="md">Confirmar exclusão</Heading>
+          </AlertDialogHeader>
+          <AlertDialogBody>
+            <GText>Tem certeza que deseja excluir esta tarefa?</GText>
+          </AlertDialogBody>
+          <AlertDialogFooter className="flex-row gap-2 justify-end">
+            <Button variant="outline" onPress={() => setShowAlert(false)}>
+              <ButtonText>Cancelar</ButtonText>
+            </Button>
+            <Button className="bg-red-500" onPress={handleConfirmDelete}>
+              <ButtonText className="text-white">Excluir</ButtonText>
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
-
-const styles = StyleSheet.create({
-  task: {
-    backgroundColor: '#000',
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    marginTop: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  contentContainer: {
-    flex: 1,
-    marginRight: 10,
-  },
-  text: {
-    color: '#fff',
-    fontSize: 16,
-  },
-  textCompleted: {
-    textDecorationLine: 'line-through',
-    color: '#aaa',
-  },
-  dateText: {
-    fontSize: 12,
-    marginTop: 4,
-    fontWeight: 'bold',
-  },
-  dateOverdue: {
-    color: '#e53935',
-  },
-  dateOnTime: {
-    color: '#43a047',
-  },
-  icons: {
-    flexDirection: 'row',
-    gap: 16,
-  },
-  icon: {
-    padding: 2,
-  },
-});
 
 export default TaskItem;
