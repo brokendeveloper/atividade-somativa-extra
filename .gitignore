@@ -40,3 +40,7 @@ yarn-error.*
 /ios
 /android
 .env
+
+# Project instructions
+CLAUDE.md
+CLAUDE.MD
